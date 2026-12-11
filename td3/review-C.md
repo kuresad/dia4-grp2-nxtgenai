@@ -54,9 +54,15 @@ tokens, coût ou N/A et sous-total, juste / faux / sans réponse). Il trouve **0
    n'accepte 0 qu'« avec la preuve du plan gratuit, sa source et sa date », sinon N/A. Soit un membre ajoute une
    preuve datée sans secret (capture de l'offre du compte, clé masquée), soit on passe `actual_spend_usd_ex_tax` à N/A
    pour les lignes Groq.
-4. **Modèle `configuration-comparison-en.csv` absent du dépôt** (signalé). Les colonnes suivent la liste de
-   l'énoncé, avec une colonne `coverage` en plus, ce que l'énoncé demande (« sur chaque ligne »). Il faut vérifier
-   l'ordre des colonnes contre le modèle du site du cours avant le rendu.
+4. **Tableau différent du modèle `configuration-comparison-en.csv`** (corrigé). Le modèle du site du cours
+   (`students/templates/`, page « Files ») n'était pas dans le dépôt. Une fois téléchargé, il montrait trois colonnes
+   manquantes dans nos deux tableaux (`case_ids`, `questions_submitted`, `elapsed_seconds`) et un ordre différent.
+   *Correction* : le modèle est copié tel quel dans [`configuration-comparison-en.csv`](configuration-comparison-en.csv).
+   `reproduce.py` écrit maintenant les deux tableaux dans son ordre exact, puis `coverage` en dernière colonne,
+   puisque l'énoncé la demande sur chaque ligne. Le script s'arrête si l'en-tête diffère du modèle.
+   `elapsed_seconds` est la somme des `latency_ms` des tentatives lues. Elle vaut N/A dans le cas modifié dès qu'une
+   ligne contient un refus HTTP 404 simulé, qui n'a pas de latence mesurée. Le recalcul indépendant confirme l'ordre
+   des colonnes et 0 écart sur les deux tableaux.
 
 ## Commits
 

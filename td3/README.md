@@ -19,7 +19,7 @@ python td3/review_recompute.py > td3/review-recompute.txt
 | Livrable | Fichier |
 |---|---|
 | Données fournies | [Prix du jour](day-prices.csv), [traces du modèle du jour](traces-day-model.csv), [consigne HTTP 404](modified-case-en.md) |
-| Six configurations et preuves par question | [Tableau](configuration-comparison.csv), [détail](configuration-comparison-cases.csv) |
+| Six configurations et preuves par question | [Tableau](configuration-comparison.csv), [détail](configuration-comparison-cases.csv) ; colonnes dans l'ordre du [modèle du cours](configuration-comparison-en.csv) ([source](https://storage.googleapis.com/docs.g.quanticfactory.io/ESILV/next-generation-ai/latest/students/templates/configuration-comparison-en.csv)), plus `coverage` |
 | Décision et analyse | [Décision](decision.md), [analyse](analysis.md), [calculs par question](decision-calculations.csv) |
 | Retrait du 120b | [Explication](modified-case.md), [tableau](modified-case-table.csv), [détail](modified-case-table-cases.csv) |
 | Oral | [Trois slides en anglais](slides.html), [preuves des chiffres](slide3-sources.md), [questions d'entraînement](oral.md) |

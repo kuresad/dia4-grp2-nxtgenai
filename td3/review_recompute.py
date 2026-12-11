@@ -109,12 +109,16 @@ def line(panel, outage):
             rows = []
         used += rows
         outcome["abstentions" if value is None else "correct" if value == refs[case] else "incorrect"] += 1
+    latencies = [r["latency_ms"] for r in used]
+    elapsed = (None if any(r["http_status"] == "404" for r in used)  # simulated refusal: no latency
+               else format(sum(D(ms) for ms in latencies) / D(1000), ".3f"))
     costs = [call_cost(r) for r in used]
     answered = [r for r in used if r["http_status"] == "200"]
     known = [r for r in answered if r["tokens_prompt"] and r["tokens_completion"]]
     costed = [c for r, c in zip(used, costs) if r["http_status"] == "200" and c is not None]
     total = None if any(c is None for c in costs) else sum(costs, D(0))
-    return {"attempts": len(used), "access_failures": len(used) - len(answered),
+    return {"case_ids": "C01-C20", "questions_submitted": len(refs), "elapsed_seconds": elapsed,
+            "attempts": len(used), "access_failures": len(used) - len(answered),
             "known_usage_attempts": len(known), "costed_attempts": len(costed),
             "input_tokens": sum(int(r["tokens_prompt"]) for r in known),
             "output_tokens": sum(int(r["tokens_completion"]) for r in known),
@@ -135,6 +139,12 @@ def same(mine, theirs):
 def compare(outage, filename):
     theirs = {r["configuration"]: r for r in read(TD3 / filename)}
     print(f"\n## {filename} ({'120b withdrawn, HTTP 404' if outage else 'data of the day'})\n")
+    with open(TD3 / "configuration-comparison-en.csv", encoding="utf-8") as handle:
+        template = handle.readline().strip().split(",")
+    with open(TD3 / filename, encoding="utf-8") as handle:
+        header = handle.readline().strip().split(",")
+    print(f"- columns in the order of the course template: {header[:len(template)] == template} "
+          f"(extra after the template: {header[len(template):]})")
     mismatches, mine_by_config = 0, {}
     for name, panel in CONFIGS:
         mine = mine_by_config[name] = line(panel, outage)

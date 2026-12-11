@@ -19,6 +19,7 @@
 
 ## configuration-comparison.csv (data of the day)
 
+- columns in the order of the course template: True (extra after the template: ['coverage'])
 - 20b solo: attempts 21, failures 1, coverage 20/20, tokens 12814/5723, cost 0.0042386600, 20/0/0 -> same as reproduce.py
 - 120b solo: attempts 20, failures 0, coverage 20/20, tokens 12814/5182, cost 0.0079078400, 18/2/0 -> same as reproduce.py
 - Day model solo: attempts 20, failures 0, coverage 0/20, tokens 12958/2527, cost N/A (known 0.0000000000), 18/2/0 -> same as reproduce.py
@@ -30,6 +31,7 @@ Differences with configuration-comparison.csv: 0
 
 ## modified-case-table.csv (120b withdrawn, HTTP 404)
 
+- columns in the order of the course template: True (extra after the template: ['coverage'])
 - 20b solo: attempts 21, failures 1, coverage 20/20, tokens 12814/5723, cost 0.0042386600, 20/0/0 -> same as reproduce.py
 - 120b solo: attempts 20, failures 20, coverage 0/0, tokens 0/0, cost 0.0000000000, 0/0/20 -> same as reproduce.py
 - Day model solo: attempts 20, failures 0, coverage 0/20, tokens 12958/2527, cost N/A (known 0.0000000000), 18/2/0 -> same as reproduce.py
