@@ -46,4 +46,4 @@ question**, comme dans [`modified-case.md`](modified-case.md).
 ## Commits
 
 - Avant la revue : `3436ddd` (travail du groupe tel que reçu, dossier réorganisé, fiches de revue vides).
-- Après la revue : *hash à renseigner* (cette fiche, `review_recompute.py`, note sur `resultats-binome-B.md`).
+- Après la revue : `bf97037` (cette fiche, `review_recompute.py`, note sur `resultats-binome-B.md`).

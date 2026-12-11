@@ -52,4 +52,4 @@ bascule vers le 120b.
 ## Commits
 
 - Avant la revue : `3436ddd` (travail du groupe tel que reçu, dossier réorganisé, fiches de revue vides).
-- Après la revue : *hash à renseigner*.
+- Après la revue : `bf97037`.
