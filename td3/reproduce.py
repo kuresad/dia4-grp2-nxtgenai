@@ -90,7 +90,7 @@ def replay(cells, references, families, refs, prices, outage):
                 if outage and model == LARGE:
                     traces = [dict(traces[0], http_status="404", value="", verdict="not_executed",
                                    tokens_prompt="", tokens_completion="", tokens_reasoning="",
-                                   cost_native="", nature="simulation",
+                                   cost_native="", nature="simulation", latency_ms="",
                                    locator="td3/modified-case-en.md (HTTP 404)")]
                 taken.extend(traces)
                 proposal = proposal_from_row(traces[-1])
@@ -155,23 +155,37 @@ def summarize(config, panel, attempts, outcomes, models, prices, references):
     sources = sorted(f'{model}: {prices[provider, model]["price_source"]}' for provider, model in price_models)
     origins = {r["nature"] for r in attempts}
     files = sorted({r["locator"].split("#")[0].split(" (")[0] for r in attempts})
+    # elapsed_seconds: sum of latency_ms of every attempt read, as if the calls were sequential.
+    # A simulated HTTP 404 has no measured latency, so the sum is N/A (never 0).
+    latencies = [r["latency_ms"] for r in attempts]
+    elapsed = (NA if not all(latencies)
+               else format(sum(D(ms) for ms in latencies) / D(1000), ".3f"))
+    cases = sorted(references)
+    limitations = ("Offline batch; historical costs; TD2 dashboard policy fitted on base cells"
+                   if not panel else "Offline batch; historical costs; correlated questions")
+    limitations += ("; elapsed_seconds = sum of latency_ms of the attempts (sequential calls), "
+                    "replay latency from the original run" if elapsed != NA
+                    else "; elapsed_seconds N/A: a simulated HTTP 404 has no measured latency")
+    # Columns in the order of the course template td3/configuration-comparison-en.csv,
+    # then coverage (asked on every line by the statement, absent from the template).
     return dict(configuration=config, panel=" | ".join(panel or sorted(models)),
                 threshold="2 of 3" if len(panel) == 3 else NA,
-                nature=" + ".join(sorted(origins)), attempts=len(attempts), access_failures=failures,
+                case_ids=f"{cases[0]}-{cases[-1]}",
+                nature=" + ".join(sorted(origins)), questions_submitted=len(references),
+                correct=outcomes["correct"], incorrect=outcomes["incorrect"],
+                abstentions=outcomes["abstentions"], access_failures=failures, attempts=len(attempts),
                 known_usage_attempts=usage, costed_attempts=costed,
-                coverage=f"{costed}/{usage} ({costed / usage:.1%})" if usage else NA,
-                input_tokens=tokens_in, output_tokens=tokens_out,
+                input_tokens=tokens_in, output_tokens=tokens_out, elapsed_seconds=elapsed,
+                actual_spend_usd_ex_tax=displayed(actual if actual_complete else None),
+                actual_spend_evidence=" | ".join(sorted(evidence)),
                 api_equivalent_usd_ex_tax=displayed(subtotal if estimated_complete else None),
                 known_subtotal_usd_ex_tax=displayed(None if estimated_complete else subtotal),
                 api_equivalent_per_question_usd_ex_tax=displayed(
                     subtotal / len(references) if estimated_complete else None),
-                actual_spend_usd_ex_tax=displayed(actual if actual_complete else None),
-                actual_spend_evidence=" | ".join(sorted(evidence)),
-                correct=outcomes["correct"], incorrect=outcomes["incorrect"],
-                abstentions=outcomes["abstentions"], price_date=" | ".join(dates) or NA,
+                price_date=" | ".join(dates) or NA,
                 price_source=" | ".join(sources) or NA, trace_file=" | ".join(files),
-                limitations=("Offline batch; historical costs; TD2 dashboard policy fitted on base cells"
-                             if not panel else "Offline batch; historical costs; correlated questions"))
+                limitations=limitations,
+                coverage=f"{costed}/{usage} ({costed / usage:.1%})" if usage else NA)
 
 
 def wilson(errors, n):
@@ -241,6 +255,9 @@ def main():
     for label, outage, filename in (("baseline", False, "configuration-comparison.csv"),
                                     ("HTTP 404", True, "modified-case-table.csv")):
         totals, details = replay(cells, references, families, reference_rows(REFERENCE), prices, outage)
+        template = (HERE / "configuration-comparison-en.csv").read_text(encoding="utf-8").splitlines()[0]
+        if list(totals[0]) != template.split(",") + ["coverage"]:
+            raise ValueError("Columns differ from the template configuration-comparison-en.csv")
         save(filename, totals)
         save(f"{Path(filename).stem}-cases.csv", details)
         print(f"{filename}: {len(totals)} configurations, {len(details)} question decisions")

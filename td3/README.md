@@ -19,10 +19,10 @@ python td3/review_recompute.py > td3/review-recompute.txt
 | Livrable | Fichier |
 |---|---|
 | Données fournies | [Prix du jour](day-prices.csv), [traces du modèle du jour](traces-day-model.csv), [consigne HTTP 404](modified-case-en.md) |
-| Six configurations et preuves par question | [Tableau](configuration-comparison.csv), [détail](configuration-comparison-cases.csv) |
+| Six configurations et preuves par question | [Tableau](configuration-comparison.csv), [détail](configuration-comparison-cases.csv) ; colonnes dans l'ordre du [modèle du cours](configuration-comparison-en.csv) ([source](https://storage.googleapis.com/docs.g.quanticfactory.io/ESILV/next-generation-ai/latest/students/templates/configuration-comparison-en.csv)), plus `coverage` |
 | Décision et analyse | [Décision](decision.md), [analyse](analysis.md), [calculs par question](decision-calculations.csv) |
 | Retrait du 120b | [Explication](modified-case.md), [tableau](modified-case-table.csv), [détail](modified-case-table-cases.csv) |
-| Oral | [Trois slides en anglais](slides.html), [preuves des chiffres](slide3-sources.md), [questions d'entraînement](oral.md) |
+| Oral | [Trois slides en français](slides.html), [preuves des chiffres](slide3-sources.md), [préparation de l’oral, en français ; oral en anglais](oral.md) |
 | Revues croisées | [A → B](review-A.md), [B → C](review-B.md), [C → A](review-C.md) ; recalcul [review_recompute.py](review_recompute.py) → [review-recompute.txt](review-recompute.txt) |
 | Notes de travail | [Résultats juste / faux du binôme B](notes/resultats-binome-B.md) (remplacés par le tableau) |
 | Page des fichiers du jour | [Copie HTML du 11/12/2026](<TD 3 - Files of the day, 11_12_2026.html>) |
