@@ -1,5 +1,11 @@
 # Résultats juste / faux / sans réponse (binôme B → binôme A)
 
+> **Note de la revue A (11/12/2026).** Document de travail du binôme B, conservé tel quel. Le script
+> `td3/resultats.py` cité en bas n'est pas dans le dépôt : les résultats de référence sont produits par
+> `python td3/reproduce.py` dans [`../configuration-comparison.csv`](../configuration-comparison.csv). Les lignes
+> 1 à 5 ci-dessous y sont identiques ; la ligne 6 (routage TD 2) y vaut 20 justes, 0 faux, 0 sans réponse.
+> Voir [`../review-A.md`](../review-A.md).
+
 Lot de base du TD 1 (`in_base_batch = yes`) + 20 lignes du modèle du jour (`replay`).
 Référence : `reference-td1.csv`. Pour une question, la réponse retenue est celle de la dernière tentative.
 
