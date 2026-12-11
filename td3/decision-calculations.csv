@@ -1,0 +1,13 @@
+scenario,configuration,wrong,no_answer,api_calls_usd_per_question,errors_usd_per_question,abstentions_usd_per_question,total_usd_per_question
+baseline,20b solo,0 of 20,0 of 20,0.0002119330,0.0000000000,0.0000000000,0.0002119330
+baseline,120b solo,2 of 20,0 of 20,0.0003953920,0.0500000000,0.0000000000,0.0503953920
+baseline,Day model solo,2 of 20,0 of 20,N/A,0.0500000000,0.0000000000,N/A
+baseline,TD2 quorum,0 of 20,4 of 20,N/A,0.0000000000,0.0200000000,N/A
+baseline,Day quorum,1 of 20,0 of 20,N/A,0.0250000000,0.0000000000,N/A
+baseline,TD2 routing,0 of 20,0 of 20,N/A,0.0000000000,0.0000000000,N/A
+HTTP 404,20b solo,0 of 20,0 of 20,0.0002119330,0.0000000000,0.0000000000,0.0002119330
+HTTP 404,120b solo,0 of 20,20 of 20,0.0000000000,0.0000000000,0.1000000000,0.1000000000
+HTTP 404,Day model solo,2 of 20,0 of 20,N/A,0.0500000000,0.0000000000,N/A
+HTTP 404,TD2 quorum,0 of 20,10 of 20,N/A,0.0000000000,0.0500000000,N/A
+HTTP 404,Day quorum,0 of 20,2 of 20,N/A,0.0000000000,0.0100000000,N/A
+HTTP 404,TD2 routing,0 of 20,0 of 20,N/A,0.0000000000,0.0000000000,N/A
