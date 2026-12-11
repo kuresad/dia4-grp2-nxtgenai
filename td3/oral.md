@@ -1,55 +1,56 @@
-# Oral practice — TD3
+# Préparation de l'oral — TD3
 
-The oral is a 5–7 minute discussion in English, with no AI assistant and no messaging. It covers the three
-lectures and the three lab sessions (TD 1, TD 2, TD 3), and the instructor gives each question to one named
-member. Four subjects: the purpose of the project, the results actually observed, who did what and what was
-checked, and how we monitor in production. Every member should be able to explain any figure of the table.
+L'oral est une discussion de 5 à 7 minutes, sans assistant IA ni messagerie. Il porte sur les trois cours et les
+trois TD (TD 1, TD 2, TD 3), et l'enseignant pose chaque question à un membre nommé. D'après l'énoncé, l'oral se
+déroule **en anglais** : cette fiche est en français pour la préparation. Quatre sujets : le but du projet, les
+résultats réellement observés, qui a fait quoi et ce qui a été vérifié, et le contrôle en production. Chaque membre
+doit pouvoir expliquer n'importe quel chiffre du tableau.
 
-**Opening (about 30 seconds).** “We replayed our base model calls and the day model traces on twenty revenue questions. We compared accuracy, access failures and costs, and repeated the comparison after the 120B model was withdrawn. For an internal dashboard, our measured results support a limited 20B pilot with deterministic checks.”
+**Introduction (environ 30 secondes).** « Nous avons rejoué les appels de notre lot de base et les traces du modèle du jour sur vingt questions de chiffre d'affaires. Nous avons comparé la justesse, les échecs d'accès et les coûts, puis refait la comparaison après le retrait du modèle 120B. Pour un tableau de bord interne, nos résultats justifient un pilote limité du 20B avec des contrôles déterministes. »
 
-## 1. Purpose of the project
+## 1. Le but du projet
 
-| Likely question | Suggested answer |
+| Question probable | Réponse proposée |
 |---|---|
-| What is the project about? | “Text-to-SQL on a shop database: a model writes a read-only SQL query for a revenue question, and we check the value against a reference. Over the three sessions we measured five models (TD 1), combined them by vote and routing (TD 2), then put a cost on each configuration and chose one for a named use case (TD 3).” |
-| Why not just take the most powerful model? | “Because the decision depends on what an error costs. For an internal dashboard we set $0.50 per error and $0.10 per abstention; for a figure shown to a customer or an amount paid, a quorum or a deterministic check is required.” |
+| De quoi parle le projet ? | « De text-to-SQL sur la base d'une boutique : un modèle écrit une requête SQL en lecture seule pour une question de chiffre d'affaires, et nous comparons la valeur obtenue à une référence. Sur les trois séances, nous avons mesuré cinq modèles (TD 1), nous les avons combinés par vote et par routage (TD 2), puis nous avons chiffré chaque configuration et choisi l'une d'elles pour un cas d'usage nommé (TD 3). » |
+| Pourquoi ne pas prendre simplement le modèle le plus puissant ? | « Parce que la décision dépend du coût d'une erreur. Pour un tableau de bord interne, nous avons fixé 0,50 $ par erreur et 0,10 $ par abstention ; pour un chiffre montré au client ou un montant versé, un quorum ou un contrôle déterministe est obligatoire. » |
 
-## 2. Results actually observed
+## 2. Les résultats réellement observés
 
-| Likely question | Suggested answer |
+| Question probable | Réponse proposée |
 |---|---|
-| TD 1: what did the five models score? | “On the base batch, 20 questions each: gpt-oss-20b 20/20, gpt-oss-120b 18/20, qwen3.8-27b 16/20, dots-3-note 14/20, north-mini-code 10/20. Nearly all failures are on customer-age filters. This is one batch of twenty, not a general error rate or a ranking.” |
-| TD 1: are the results stable? | “No. Same prompt, temperature 0, and the 20B got 18/20 in run FULL-1, with errors on C02 and C11. Qwen ranges from 13 to 16 out of 20 over its five runs. That is why we keep one designated run per model and label the repetitions.” |
-| TD 2: what does the 2-of-3 quorum give? | “On the base batch, 16 consensus answers, 0 wrong, 4 abstentions. An abstention is not a detected error: it only means no value reached k = 2 votes. And k is the threshold, not the number of votes obtained.” |
-| TD 2: did a quorum ever agree on a wrong value? | “Yes. Our systematic scan found that the fixed panel returns 0 on C09 in 12 of the 40 combinations of one run per member. In FULL-1, gpt-oss-20b and north-mini-code both returned 0 on C02, with two different SQL mistakes that both select an empty set.” |
-| TD 2: what is your routing rule? | “A model is eligible on a question family only if it was right on every base-batch question of that family. The cheapest eligible included route goes first: north-mini-code for period and product lists, gpt-oss-20b for age and combinations. The check depends on the use. A model that failed a family is never a fallback.” |
-| Why did you use the base trace? | “It has one designated run per model. The six retries belong to those runs. Other runs are separate observations. For example, 20B was right on all twenty base questions and missed two in FULL-1.” |
-| Why can actual spend be zero while API-equivalent cost is positive? | “The calls used included capacity on Groq Free. API equivalent applies the dated Developer prices to the tokens of the same model. Ling has no documented paid route for the exact model, so its API-equivalent cost is unavailable.” |
-| Show the numbers for one call. | “For C01, 20B used 638 input and 144 output tokens. At 17 and 36 cents per million tokens, the equivalent is $0.00016030. The README links to both inputs.” |
-| What does 40 out of 60 mean for the day quorum? | “Forty successful attempts had usable dated prices. The twenty Ling responses had token counters and no documented equivalent price. The retry adds one attempt but no known usage.” |
-| Where did consensus fail? | “On C19, 120B and Ling both voted for zero. 20B and the reference give 1,990 cents. A read-only count and positive-amount check finds one matching order line, so zero cannot be published.” |
-| What changes when the 120B route returns 404? | “Every 120B request counts as one refused attempt at zero cost and without tokens. Both panels still need two votes. The TD2 panel goes from sixteen to ten right answers. The day panel goes from nineteen right and one wrong to eighteen right and two abstentions. The dashboard routing never reached its 120B fallback.” |
-| Why choose one model for the dashboard? | “Our 20B run had twenty right answers with an API-equivalent total of $0.000211933 per question. We limit it to internal use, apply SQL checks, and review a sample of positive answers because the checks can miss some errors.” |
-| Does zero observed error mean zero production risk? | “No. We write 0 to 16.1 %, not ‘no error’: the 95% Wilson upper endpoint is 16.11%. It exceeds the 10.04% break-even rate with 120B held at its observed point. Under that stress test, 20B costs about $0.080777 per question versus $0.050395 for 120B, so the choice flips. The small, related test questions also limit how far we can generalize.” |
+| TD 1 : quels scores pour les cinq modèles ? | « Sur le lot de base, vingt questions chacun : gpt-oss-20b 20/20, gpt-oss-120b 18/20, qwen3.8-27b 16/20, dots-3-note 14/20, north-mini-code 10/20. Presque tous les échecs portent sur les filtres d'âge des clients. C'est un lot de vingt questions, pas un taux d'erreur général ni un classement. » |
+| TD 1 : les résultats sont-ils stables ? | « Non. Avec le même prompt et une température de 0, le 20B a fait 18/20 dans le run FULL-1, avec des erreurs sur C02 et C11. Qwen varie de 13 à 16 sur 20 selon ses cinq runs. C'est pour cela que nous gardons un run désigné par modèle et que nous étiquetons les répétitions. » |
+| TD 2 : que donne le quorum 2 sur 3 ? | « Sur le lot de base : 16 réponses par consensus, 0 fausse, 4 abstentions. Une abstention n'est pas une erreur détectée : elle signifie seulement qu'aucune valeur n'a atteint k = 2 votes. Et k est le seuil, pas le nombre de votes obtenus. » |
+| TD 2 : un quorum s'est-il déjà accordé sur une valeur fausse ? | « Oui. Notre recherche systématique montre que le panel fixe renvoie 0 sur C09 dans 12 des 40 combinaisons d'un run par membre. Dans FULL-1, gpt-oss-20b et north-mini-code ont tous deux renvoyé 0 sur C02, avec deux erreurs de SQL différentes qui sélectionnent chacune un ensemble vide. » |
+| TD 2 : quelle est votre règle de routage ? | « Un modèle est éligible sur une famille de questions seulement s'il a été juste sur toutes les questions de cette famille dans le lot de base. La route incluse éligible la moins chère passe en premier : north-mini-code pour les périodes et les listes de produits, gpt-oss-20b pour l'âge et les combinaisons. Le contrôle dépend de l'usage. Un modèle qui a échoué sur une famille n'est jamais un repli. » |
+| Pourquoi avoir utilisé le lot de base ? | « Il contient un run désigné par modèle. Les six retries appartiennent à ces runs. Les autres runs sont des observations séparées : par exemple, le 20B est juste sur les vingt questions du lot de base et en rate deux dans FULL-1. » |
+| Pourquoi la dépense réelle peut-elle être nulle alors que l'équivalent API est positif ? | « Les appels ont utilisé la capacité incluse du plan Groq Free. L'équivalent API applique les prix Developer datés aux tokens du même modèle. Ling n'a pas de route payante documentée pour ce modèle exact, donc son équivalent API n'est pas disponible (N/A). » |
+| Montrez le calcul d'un appel. | « Pour C01, le 20B a utilisé 638 tokens d'entrée et 144 de sortie. À 0,17 $ et 0,36 $ par million de tokens, l'équivalent vaut 0,00016030 $. Le README pointe vers les deux entrées. » |
+| Que signifie 40 sur 60 pour le quorum du jour ? | « Quarante tentatives réussies ont un prix daté utilisable. Les vingt réponses de Ling ont des compteurs de tokens mais pas de prix équivalent documenté. Le retry ajoute une tentative mais aucun usage connu. » |
+| Où le consensus a-t-il échoué ? | « Sur C19, le 120B et Ling ont tous deux voté zéro. Le 20B et la référence donnent 1 990 centimes. Un comptage en lecture seule avec vérification des montants positifs trouve une ligne de commande qui correspond, donc zéro ne peut pas être publié. » |
+| Que change le retour HTTP 404 du 120B ? | « Chaque requête au 120B compte comme une tentative refusée, à coût nul et sans tokens. Les deux panels ont toujours besoin de deux votes. Le panel du TD2 passe de seize à dix réponses justes. Le panel du jour passe de dix-neuf justes et une fausse à dix-huit justes et deux abstentions. Le routage du tableau de bord n'a jamais eu besoin de son repli 120B. » |
+| Pourquoi un seul modèle pour le tableau de bord ? | « Notre run du 20B a donné vingt réponses justes, pour un équivalent API de 0,000211933 $ par question. Nous le limitons à un usage interne, nous appliquons des contrôles SQL, et nous faisons relire un échantillon des réponses positives, car les contrôles peuvent laisser passer certaines erreurs. » |
+| Zéro erreur observée veut-il dire zéro risque en production ? | « Non. Nous écrivons "de 0 à 16,1 %", pas "aucune erreur" : la borne haute de Wilson à 95 % vaut 16,11 %. Elle dépasse le seuil de bascule de 10,04 %, le 120B étant gardé à son point observé. Dans ce test, le 20B coûte environ 0,080777 $ par question contre 0,050395 $ pour le 120B : le choix bascule. Le petit nombre de questions, liées entre elles, limite aussi ce qu'on peut généraliser. » |
 
-## 3. Who did what, and what was checked
+## 3. Qui a fait quoi, et ce qui a été vérifié
 
-| Pair | Members | TD 3 step | Review file |
+| Binôme | Membres | Étape du TD 3 | Revue |
 |---|---|---|---|
-| A — calls and costs | Jason ZOH, Yohan ALLOUCHE | configuration table, prices of the day, hand calculation | [review-A.md](review-A.md): recomputed B's decision |
-| B — outcomes and decision | Florent SEYDOUX, Paul CHARMOILLE, Roy WEHBE | right / wrong / no answer, use case, decision, slides | [review-B.md](review-B.md): recomputed C's tipping point and Wilson |
-| C — tipping point and limits | Thomas ANQUETIN, Kuresa RAMEN, Enzo SIERRA-GUISSET | tipping point, interval, limits, slide 3 evidence | [review-C.md](review-C.md): recomputed A's 20b cost line, followed three slide links |
+| A — appels et coûts | Jason ZOH, Yohan ALLOUCHE | tableau des configurations, prix du jour, calcul à la main | [review-A.md](review-A.md) : recalcul de la décision de B |
+| B — résultats et décision | Florent SEYDOUX, Paul CHARMOILLE, Roy WEHBE | juste / faux / sans réponse, cas d'usage, décision, slides | [review-B.md](review-B.md) : recalcul du seuil et de Wilson de C |
+| C — seuil et limites | Thomas ANQUETIN, Kuresa RAMEN, Enzo SIERRA-GUISSET | seuil de bascule, intervalle, limites, preuves de la slide 3 | [review-C.md](review-C.md) : recalcul de la ligne de coût 20b de A, trois liens de la slide suivis |
 
-| Likely question | Suggested answer |
+| Question probable | Réponse proposée |
 |---|---|
-| Who checked what? | Each member names the step of their pair, opens one piece of primary evidence (a trace line, a price line, a review file) and gives one verification with its result. Example: “`python td3/review_recompute.py` recomputes both tables from the raw traces without the main script and finds 0 differences; it also checks that the routing line matches `choose()` of our TD 2 code on 20 of 20 questions.” |
-| What did the reviews find and fix? | “The README command could not run while the files sat in `td3/td3/`; the table did not follow the course template; pair B's working note cited a script missing from the repository. All three are fixed, with the commits before and after the review recorded in the review files. The proof of the Groq free plan is still weak and is written as a limitation.” |
+| Qui a vérifié quoi ? | Chaque membre cite l'étape de son binôme, ouvre une preuve primaire (une ligne de trace, une ligne de prix, une revue) et décrit une vérification avec son résultat. Exemple : « `python td3/review_recompute.py` recalcule les deux tableaux à partir des traces brutes, sans le script principal, et trouve 0 écart ; il vérifie aussi que la ligne de routage correspond à `choose()` de notre code du TD 2 sur 20 questions sur 20. » |
+| Qu'ont trouvé et corrigé les revues ? | « La commande du README ne tournait pas tant que les fichiers étaient dans `td3/td3/` ; le tableau ne suivait pas le modèle du cours ; la note de travail du binôme B citait un script absent du dépôt. Les trois points sont corrigés, avec les commits avant et après la revue notés dans les fiches. La preuve du plan Groq Free reste fragile et figure dans les limites. » |
 
-## 4. Monitoring in production, where no reference exists
+## 4. Le contrôle en production, sans valeur de référence
 
-| Likely question | Suggested answer |
+| Question probable | Réponse proposée |
 |---|---|
-| How would you monitor without ground truth on every query? | “Every week, draw questions at random from the real traffic, not questions chosen by the team, and have each drawn answer verified by an exact query or by a person. Count the wrong answers separately for each model version: a new version starts again from zero. Report the measured error rate with its 95% interval, and switch back to the quorum or the reference check if the upper bound passes our 10% break-even rate.” |
-| What do you log on every call? | “At one point, for every call: model and version, HTTP status, tokens, latency, the value, the result of the checks (non-empty population, upper bound) and whether the answer was published, abstained or sent to an analyst. Access failures, abstentions and failed checks are counted by question family.” |
+| Comment surveiller sans vérité terrain pour chaque requête ? | « Chaque semaine, tirer au hasard des questions du trafic réel, pas des questions choisies par l'équipe, et faire vérifier chaque réponse tirée par une requête exacte ou par une personne. Compter les réponses fausses séparément pour chaque version de modèle : une nouvelle version repart de zéro. Publier le taux d'erreur mesuré avec son intervalle à 95 %, et revenir au quorum ou au contrôle par référence si la borne haute dépasse notre seuil de bascule de 10 %. » |
+| Que journalisez-vous à chaque appel ? | « En un seul point, pour chaque appel : le modèle et sa version, le statut HTTP, les tokens, la latence, la valeur, le résultat des contrôles (population non vide, borne haute) et le sort de la réponse (publiée, abstention ou envoyée à un analyste). Les échecs d'accès, les abstentions et les contrôles échoués sont comptés par famille de questions. » |
 
-Have the [six-row comparison](configuration-comparison.csv), [case evidence](configuration-comparison-cases.csv), [outage replay](modified-case-table.csv), [slide evidence](slide3-sources.md), the [TD 1 traces](../td1/traces-td1-base.csv) and the [TD 2 vote](../td2/A-quorum/results/vote-base.md) open. Practise navigating directly to C19, the price rows and the review evidence.
+Garder ouverts le [tableau des six configurations](configuration-comparison.csv), les [preuves par question](configuration-comparison-cases.csv), le [cas du retrait](modified-case-table.csv), les [preuves de la slide](slide3-sources.md), les [traces du TD 1](../td1/traces-td1-base.csv) et le [vote du TD 2](../td2/A-quorum/results/vote-base.md). S'entraîner à aller directement à C19, aux lignes de prix et aux revues.
