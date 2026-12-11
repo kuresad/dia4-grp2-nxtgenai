@@ -1,0 +1,66 @@
+# Independent recomputation of the TD 3 tables
+
+## Review C (cost line 20b solo)
+
+- B-1: 21 attempts, 1 refused (C19 HTTP 429)
+- tokens 12814 in / 5723 out; (12814 x 0.17 + 5723 x 0.36) / 1e6 = 0.00423866 USD; / 20 = 0.000211933 USD per question
+- README, C01: 638 in / 144 out (reasoning 56, already inside the output) -> 0.0001603 USD
+- Groq cost_native in B-1: ['empty']
+
+## Routing line: model chosen by atelier-routage-grp2.choose(), dashboard use
+
+- period: ['cohere/north-mini-code:free'] on C01 C04 C05 C06 C07 C20
+- completed age at a date: ['openai/gpt-oss-20b'] on C02 C08 C09 C11
+- product list: ['cohere/north-mini-code:free'] on C03 C12 C13 C14
+- age at the order: ['openai/gpt-oss-20b'] on C10
+- combinations: ['openai/gpt-oss-20b'] on C15 C16 C17 C18 C19
+- same model as reproduce.py on 20 of 20 questions
+- with 120b withdrawn: model changes on 0 of 20 questions
+
+## configuration-comparison.csv (data of the day)
+
+- 20b solo: attempts 21, failures 1, coverage 20/20, tokens 12814/5723, cost 0.0042386600, 20/0/0 -> same as reproduce.py
+- 120b solo: attempts 20, failures 0, coverage 20/20, tokens 12814/5182, cost 0.0079078400, 18/2/0 -> same as reproduce.py
+- Day model solo: attempts 20, failures 0, coverage 0/20, tokens 12958/2527, cost N/A (known 0.0000000000), 18/2/0 -> same as reproduce.py
+- TD2 quorum: attempts 65, failures 5, coverage 40/60, tokens 36606/10249, cost N/A (known 0.0290182400), 16/0/4 -> same as reproduce.py
+- Day quorum: attempts 61, failures 1, coverage 40/60, tokens 38586/13432, cost N/A (known 0.0121465000), 19/1/0 -> same as reproduce.py
+- TD2 routing: attempts 21, failures 1, coverage 10/20, tokens 12004/5226, cost N/A (known 0.0027015800), 20/0/0 -> same as reproduce.py
+
+Differences with configuration-comparison.csv: 0
+
+## modified-case-table.csv (120b withdrawn, HTTP 404)
+
+- 20b solo: attempts 21, failures 1, coverage 20/20, tokens 12814/5723, cost 0.0042386600, 20/0/0 -> same as reproduce.py
+- 120b solo: attempts 20, failures 20, coverage 0/0, tokens 0/0, cost 0.0000000000, 0/0/20 -> same as reproduce.py
+- Day model solo: attempts 20, failures 0, coverage 0/20, tokens 12958/2527, cost N/A (known 0.0000000000), 18/2/0 -> same as reproduce.py
+- TD2 quorum: attempts 65, failures 25, coverage 20/40, tokens 23792/5067, cost N/A (known 0.0211104000), 10/0/10 -> same as reproduce.py
+- Day quorum: attempts 61, failures 21, coverage 20/40, tokens 25772/8250, cost N/A (known 0.0042386600), 18/0/2 -> same as reproduce.py
+- TD2 routing: attempts 21, failures 1, coverage 10/20, tokens 12004/5226, cost N/A (known 0.0027015800), 20/0/0 -> same as reproduce.py
+
+Differences with modified-case-table.csv: 0
+
+## Review A (decision: total per question = calls/20 + wrong/20 x 0.50 + no answer/20 x 0.10)
+
+- baseline, 20b solo: 0 of 20 wrong, 0 of 20 no answer, total 0.0002119330 -> same
+- baseline, 120b solo: 2 of 20 wrong, 0 of 20 no answer, total 0.0503953920 -> same
+- baseline, Day model solo: 2 of 20 wrong, 0 of 20 no answer, total N/A -> same
+- baseline, TD2 quorum: 0 of 20 wrong, 4 of 20 no answer, total N/A -> same
+- baseline, Day quorum: 1 of 20 wrong, 0 of 20 no answer, total N/A -> same
+- baseline, TD2 routing: 0 of 20 wrong, 0 of 20 no answer, total N/A -> same
+- HTTP 404, 20b solo: 0 of 20 wrong, 0 of 20 no answer, total 0.0002119330 -> same
+- HTTP 404, 120b solo: 0 of 20 wrong, 20 of 20 no answer, total 0.1000000000 -> same
+- HTTP 404, Day model solo: 2 of 20 wrong, 0 of 20 no answer, total N/A -> same
+- HTTP 404, TD2 quorum: 0 of 20 wrong, 10 of 20 no answer, total N/A -> same
+- HTTP 404, Day quorum: 0 of 20 wrong, 2 of 20 no answer, total N/A -> same
+- HTTP 404, TD2 routing: 0 of 20 wrong, 0 of 20 no answer, total N/A -> same
+- cost of the withdrawal for the recommendation (20b solo): 0.000000000 USD per question
+
+## Review B (tipping point and uncertainty)
+
+- 0.000211933 + 0.50 p = 0.050395392 -> p = 0.100366918
+- Wilson 95 %, 0 of 20 wrong: [0.000000%, 16.113013%]
+- 20b at the upper bound: 0.080776996 USD/question vs 120b 0.050395392
+- check of the lecture table, 0 of 20: 0.0% to 16.1%
+- check of the lecture table, 1 of 20: 0.9% to 23.6%
+- check of the lecture table, 2 of 20: 2.8% to 30.1%
+- check of the lecture table, 3 of 20: 5.2% to 36.0%

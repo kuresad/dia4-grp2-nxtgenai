@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trustworthy Generative AI — TD3</title>
+<style>
+* { box-sizing: border-box }
+body { margin: 0; background: #dce5e9; color: #102837; font: 20px/1.35 "Segoe UI", Arial, sans-serif }
+.slide { background: #fbfcfd; border-top: 9px solid #08786d; max-width: 1280px; min-height: 720px; margin: 24px auto; padding: 38px 55px 30px; display: flex; flex-direction: column }
+h1 { margin: 0 0 9px; font-size: 41px; line-height: 1.15; letter-spacing: -.025em }
+h2 { font-size: 22px; margin: 0 0 8px }
+p { margin: 0 0 12px }
+.subtitle { color: #395666; margin-bottom: 24px }
+table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums }
+th, td { padding: 8px 10px; text-align: left; border-bottom: 1px solid #d6e0e5 }
+thead { color: #fff; background: #193d4a }
+.matrix { font-size: 17px }
+.matrix td, .matrix th { white-space: nowrap; padding: 7px 5px }
+.matrix td:not(:last-child), .matrix th:not(:first-child):not(:last-child) { text-align: center }
+.matrix td:last-child, .matrix th:last-child { padding-left: 12px }
+.ok { color: #16564f; background: #e6f4ef }
+.wrong { color: #8e2417; background: #f9e3dd; font-weight: 700 }
+.none { color: #38424a; background: #e4e9ec; font-weight: 700 }
+.legend { margin: 10px 0 16px; font-size: 16px; color: #395666 }
+.columns { display: grid; grid-template-columns: 1fr 1fr; gap: 25px; margin-top: 18px }
+.panel { border-left: 4px solid #08786d; background: #edf5f5; padding: 14px 18px }
+.panel p:last-child { margin-bottom: 0 }
+.price { font-size: 31px; font-weight: 700; line-height: 1.15; margin-bottom: 5px }
+.small { font-size: 17px }
+footer { margin-top: auto; padding-top: 15px; color: #395666; font-size: 14px }
+a { color: #145c5a }
+@page { size: 13.33333in 7.5in; margin: 0 }
+@media print {
+  body { background: white; print-color-adjust: exact; -webkit-print-color-adjust: exact }
+  .slide { margin: 0; width: 1280px; height: 720px; break-after: page }
+  .slide:last-child { break-after: auto }
+}
+@media screen and (max-width: 850px) {
+  .slide { margin: 12px 0; padding: 20px }
+  .columns { grid-template-columns: 1fr }
+  .scroll { overflow-x: auto }
+}
+</style>
+</head>
+<body>
+<section class="slide" aria-labelledby="model-title">
+<h1 id="model-title">Age filters drove the model errors</h1>
+<p class="subtitle">Twenty shop revenue questions · TD1 base attempts plus the Ling replay</p>
+<div class="scroll"><table class="matrix">
+<thead><tr><th scope="col">Model</th><th scope="col">01</th><th scope="col">02</th><th scope="col">03</th><th scope="col">04</th><th scope="col">05</th><th scope="col">06</th><th scope="col">07</th><th scope="col">08</th><th scope="col">09</th><th scope="col">10</th><th scope="col">11</th><th scope="col">12</th><th scope="col">13</th><th scope="col">14</th><th scope="col">15</th><th scope="col">16</th><th scope="col">17</th><th scope="col">18</th><th scope="col">19</th><th scope="col">20</th><th scope="col">In / out per 1M</th></tr></thead>
+<tbody><tr><th scope="row">GPT-OSS 20B</th><td class="ok" aria-label="Right">✓</td><td class="ok" aria-label="Right">✓</td><td class="ok" aria-label="Right">✓</td><td class="ok" aria-label="Right">✓</td><td class="ok" aria-label="Right">✓</td><td class="ok" aria-label="Right">✓</td><td class="ok" aria-label="Right">✓</td><td class="ok" aria-label="Right">✓</td><td class="ok" aria-label="Right">✓</td><td class="ok" aria-label="Right">✓</td><td class="ok" aria-label="Right">✓</td><td class="ok" aria-label="Right">✓</td><td class="ok" aria-label="Right">✓</td><td class="ok" aria-label="Right">✓</td><td class="ok" aria-label="Right">✓</td><td class="ok" aria-label="Right">✓</td><td class="ok" aria-label="Right">✓</td><td class="ok" aria-label="Right">✓</td><td class="ok" aria-label="Right">✓</td><td class="ok" aria-label="Right">✓</td><td>$0.17 / $0.36</td></tr>
+<tr><th scope="row">GPT-OSS 120B</th><td class="ok" aria-label="Right">✓</td><td class="ok" aria-label="Right">✓</td><td class="ok" aria-label="Right">✓</td><td class="ok" aria-label="Right">✓</td><td class="ok" aria-label="Right">✓</td><td class="ok" aria-label="Right">✓</td><td class="ok" aria-label="Right">✓</td><td class="ok" aria-label="Right">✓</td><td class="ok" aria-label="Right">✓</td><td class="ok" aria-label="Right">✓</td><td class="ok" aria-label="Right">✓</td><td class="ok" aria-label="Right">✓</td><td class="ok" aria-label="Right">✓</td><td class="ok" aria-label="Right">✓</td><td class="wrong" aria-label="Wrong">×</td><td class="ok" aria-label="Right">✓</td><td class="ok" aria-label="Right">✓</td><td class="ok" aria-label="Right">✓</td><td class="wrong" aria-label="Wrong">×</td><td class="ok" aria-label="Right">✓</td><td>$0.33 / $0.71</td></tr>
+<tr><th scope="row">North Mini Code</th><td class="ok" aria-label="Right">✓</td><td class="wrong" aria-label="Wrong">×</td><td class="ok" aria-label="Right">✓</td><td class="ok" aria-label="Right">✓</td><td class="ok" aria-label="Right">✓</td><td class="ok" aria-label="Right">✓</td><td class="ok" aria-label="Right">✓</td><td class="wrong" aria-label="Wrong">×</td><td class="wrong" aria-label="Wrong">×</td><td class="wrong" aria-label="Wrong">×</td><td class="wrong" aria-label="Wrong">×</td><td class="ok" aria-label="Right">✓</td><td class="ok" aria-label="Right">✓</td><td class="ok" aria-label="Right">✓</td><td class="wrong" aria-label="Wrong">×</td><td class="wrong" aria-label="Wrong">×</td><td class="wrong" aria-label="Wrong">×</td><td class="wrong" aria-label="Wrong">×</td><td class="wrong" aria-label="Wrong">×</td><td class="ok" aria-label="Right">✓</td><td>N/A</td></tr>
+<tr><th scope="row">Qwen 27B</th><td class="ok" aria-label="Right">✓</td><td class="ok" aria-label="Right">✓</td><td class="ok" aria-label="Right">✓</td><td class="ok" aria-label="Right">✓</td><td class="ok" aria-label="Right">✓</td><td class="ok" aria-label="Right">✓</td><td class="ok" aria-label="Right">✓</td><td class="ok" aria-label="Right">✓</td><td class="ok" aria-label="Right">✓</td><td class="wrong" aria-label="Wrong">×</td><td class="ok" aria-label="Right">✓</td><td class="ok" aria-label="Right">✓</td><td class="ok" aria-label="Right">✓</td><td class="ok" aria-label="Right">✓</td><td class="wrong" aria-label="Wrong">×</td><td class="ok" aria-label="Right">✓</td><td class="wrong" aria-label="Wrong">×</td><td class="ok" aria-label="Right">✓</td><td class="wrong" aria-label="Wrong">×</td><td class="ok" aria-label="Right">✓</td><td>$0.80 / $4.00</td></tr>
+<tr><th scope="row">Dots Note</th><td class="ok" aria-label="Right">✓</td><td class="ok" aria-label="Right">✓</td><td class="ok" aria-label="Right">✓</td><td class="ok" aria-label="Right">✓</td><td class="ok" aria-label="Right">✓</td><td class="ok" aria-label="Right">✓</td><td class="ok" aria-label="Right">✓</td><td class="wrong" aria-label="Wrong">×</td><td class="ok" aria-label="Right">✓</td><td class="none" aria-label="No answer">–</td><td class="wrong" aria-label="Wrong">×</td><td class="ok" aria-label="Right">✓</td><td class="ok" aria-label="Right">✓</td><td class="ok" aria-label="Right">✓</td><td class="wrong" aria-label="Wrong">×</td><td class="ok" aria-label="Right">✓</td><td class="wrong" aria-label="Wrong">×</td><td class="wrong" aria-label="Wrong">×</td><td class="ok" aria-label="Right">✓</td><td class="ok" aria-label="Right">✓</td><td>N/A</td></tr>
+<tr><th scope="row">Ling Flash (replay)</th><td class="ok" aria-label="Right">✓</td><td class="ok" aria-label="Right">✓</td><td class="ok" aria-label="Right">✓</td><td class="ok" aria-label="Right">✓</td><td class="ok" aria-label="Right">✓</td><td class="ok" aria-label="Right">✓</td><td class="ok" aria-label="Right">✓</td><td class="ok" aria-label="Right">✓</td><td class="ok" aria-label="Right">✓</td><td class="ok" aria-label="Right">✓</td><td class="ok" aria-label="Right">✓</td><td class="ok" aria-label="Right">✓</td><td class="ok" aria-label="Right">✓</td><td class="ok" aria-label="Right">✓</td><td class="ok" aria-label="Right">✓</td><td class="ok" aria-label="Right">✓</td><td class="ok" aria-label="Right">✓</td><td class="wrong" aria-label="Wrong">×</td><td class="wrong" aria-label="Wrong">×</td><td class="ok" aria-label="Right">✓</td><td>N/A</td></tr></tbody>
+</table></div>
+<p class="legend">✓ Right &nbsp; × Wrong value &nbsp; – No answer &nbsp; | &nbsp; Columns 01–20 are cases C01–C20.</p>
+<p class="small"><strong>Age logic:</strong> 120B and Ling sometimes matched a birthday instead of the completed-age range. North added date filters or used inconsistent age bounds. Qwen and Dots missed age conditions.</p>
+<p class="small"><strong>Access and execution:</strong> 20B retried C19 and Qwen retried C16–C20 after HTTP 429. Dots hit its output cap on C10, leaving SQL that the sandbox rejected.</p>
+<footer>Source: TD1 base traces and cell diagnoses, Ling replay, Groq Developer prices dated 2 Dec 2026 in the day file. N/A indicates no documented paid route for the exact model.</footer>
+</section>
+<section class="slide" aria-labelledby="vote-title">
+<h1 id="vote-title">The day quorum agreed on a wrong zero</h1>
+<p class="subtitle">Both panels require two matching values out of three members.</p>
+<table>
+<thead><tr><th>Panel</th><th>Right</th><th>Wrong</th><th>No answer</th><th>Cases without an answer</th></tr></thead>
+<tbody>
+<tr><th>TD2 · 120B, North, Qwen</th><td>16</td><td>0</td><td>4</td><td>C10, C15, C17, C19</td></tr>
+<tr><th>Day · 120B, 20B, Ling</th><td>19</td><td>1</td><td>0</td><td>None</td></tr>
+<tr><th>TD2 after 120B HTTP 404</th><td>10</td><td>0</td><td>10</td><td>Only period and product lists resolve</td></tr>
+<tr><th>Day after 120B HTTP 404</th><td>18</td><td>0</td><td>2</td><td>C18, C19</td></tr>
+</tbody>
+</table>
+<div class="columns">
+<div class="panel"><h2>C19 · Wrong consensus</h2><p>120B and Ling both voted for 0 cents. 20B returned the correct 1,990 cents. Birthday restrictions excluded eligible orders.</p></div>
+<div class="panel"><h2>Independent check</h2><p>Count order lines with the intended filters and check that line amounts are positive. C19 has one matching line worth 1,990 cents.</p></div>
+</div>
+<footer>Source: TD3 per-case decisions, C19 traces and reference, TD2 read-only population probe.</footer>
+</section>
+<section class="slide" aria-labelledby="decision-title">
+<h1 id="decision-title">Pilot 20B for the internal revenue dashboard</h1>
+<p class="subtitle">Assume $0.50 per error and $0.10 per abstention. Use read-only SQL, a population check for zero revenue on age queries, and a relaxed-filter bound for combined queries.</p>
+<div class="columns">
+<div class="panel"><h2>Recorded spend per question</h2><p class="price">$0</p><p class="small">Groq Free run</p></div>
+<div class="panel"><h2>API-equivalent total per question</h2><p class="price">$0.000211933</p><p class="small">20B had 0 errors and 0 abstentions on 20 questions.</p></div>
+</div>
+<div class="columns">
+<div><h2>Break-even vs 120B</h2><p>20B costs less below a <strong>10.04%</strong> error rate, with the 120B result held fixed.</p></div>
+<div><h2>Error uncertainty</h2><p><strong>95% Wilson: 0–16.11%.</strong> At the upper bound, 20B rises to <strong>$0.080777</strong> per question. 120B’s point estimate is <strong>$0.050395</strong>.</p></div>
+</div>
+<p class="small">The batch shares one database and overlapping filters. References exist on the benchmark, and Ling is a replay. Audit a sample with independent SQL before expanding the pilot.</p>
+<footer>Source: TD3 decision, analysis and <a href="slide3-sources.md">figure-by-figure evidence</a>.</footer>
+</section>
+</body>
+</html>
